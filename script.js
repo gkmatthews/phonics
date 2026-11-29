@@ -29,7 +29,7 @@ const $=id=>document.getElementById(id);
 const el=(tag,text,props={})=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;Object.assign(e,props);return e};
 const btn=(text,fn,cls)=>el("button",text,{type:"button",onclick:fn,className:cls||""});
 const bar=(...k)=>{const d=el("div",null,{className:"bar"});d.append(...k);return d};
-let level=0,tab=0,idx=0,each=false,run=0,clip=null;
+let level=0,tab=0,idx=0,each=false,run=0,clip=null,list=null;
 try{const s=+localStorage.getItem("level");if(L[s])level=s}catch(e){}
 const synth=window.speechSynthesis;
 function stop(){run++;if(clip){clip.pause();clip=null}if(synth)synth.cancel()}
@@ -58,6 +58,32 @@ const entry=()=>SOUND_DATA.words[full()];
 const next=()=>{stop();idx=(idx+1)%L[level].w.length;render()};
 const count=()=>el("p",`Word ${idx+1} of ${L[level].w.length}`,{className:"soft"});
 
+// Dolch sight word lists. HINTS adds a spoken sentence for words that sound like other words.
+const DOLCH=[
+ ["Pre-K","a, and, away, big, blue, can, come, down, find, for, funny, go, help, here, I, in, is, it, jump, little, look, make, me, my, not, one, play, red, run, said, see, the, three, to, two, up, we, where, yellow, you"],
+ ["Kindergarten","all, am, are, at, ate, be, black, brown, but, came, did, do, eat, four, get, good, have, he, into, like, must, new, no, now, on, our, out, please, pretty, ran, ride, saw, say, she, so, soon, that, there, they, this, too, under, want, was, well, went, what, white, who, will, with, yes"],
+ ["First Grade","after, again, an, any, as, ask, by, could, every, fly, from, give, going, had, has, her, him, his, how, just, know, let, live, may, of, old, once, open, over, put, round, some, stop, take, thank, them, then, think, walk, were, when"],
+ ["Second Grade","always, around, because, been, before, best, both, buy, call, cold, does, don’t, fast, first, five, found, gave, goes, green, its, made, many, off, or, pull, read, right, sing, sit, sleep, tell, their, these, those, upon, us, use, very, wash, which, why, wish, work, would, write, your"],
+ ["Third Grade","about, better, bring, carry, clean, cut, done, draw, drink, eight, fall, far, full, got, grow, hold, hot, hurt, if, keep, kind, laugh, light, long, much, myself, never, only, own, pick, seven, shall, show, six, small, start, ten, today, together, try, warm"],
+ ["Nouns","apple, baby, back, ball, bear, bed, bell, bird, birthday, boat, box, boy, bread, brother, cake, car, cat, chair, chicken, children, Christmas, coat, corn, cow, day, dog, doll, door, duck, egg, eye, farm, farmer, father, feet, fire, fish, floor, flower, game, garden, girl, goodbye, grass, ground, hand, head, hill, home, horse, house, kitty, leg, letter, man, men, milk, money, morning, mother, name, nest, night, paper, party, picture, pig, rabbit, rain, ring, robin, Santa Claus, school, seed, sheep, shoe, sister, snow, song, squirrel, stick, street, sun, table, thing, time, top, toy, tree, watch, water, way, wind, window, wood"],
+];
+const HINTS={to:"I go to school.",two:"The number two.",too:"Me too.",by:"Stand by me.",buy:"I will buy milk.",right:"Turn right.",write:"I write my name.",read:"I like to read.",red:"The color red.",for:"This is for you.",four:"The number four.",there:"Sit over there.",their:"It is their dog.",ate:"I ate lunch.",eight:"The number eight.",new:"My shoes are new.",no:"No, thank you.",know:"I know the answer.",its:"The dog wags its tail.",would:"Would you help?",wood:"The table is made of wood."};
+// A view with a third value only shows at that level.
+// Blend draws from every word for the level, in random order, and reshuffles when all have been seen.
+let deck=[],deckLevel=-1,pos=0,lastWord="";
+function allWords(){
+  const seen=new Map();
+  L[level].w.forEach(([w])=>{const k=w.replace(/-/g,""),d=SOUND_DATA.words[k];seen.set(k,[k,d.chunks,d.each])});
+  BANK[level].forEach(x=>{if(!seen.has(x[0]))seen.set(x[0],x)});
+  return [...seen.values()];
+}
+function shuffle(){
+  deck=allWords();
+  for(let i=deck.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[deck[i],deck[j]]=[deck[j],deck[i]]}
+  if(deck[0][0]===lastWord)deck.push(deck.shift());
+  deckLevel=level;pos=0;
+}
+const nextBlend=()=>{stop();lastWord=deck[pos][0];if(++pos===deck.length)shuffle();render()};
 const views=[
 ["Sounds",v=>{
   v.append(el("h2","Tap a sound"),el("p","Tap a tile to hear its sound, then say it. You can also hear an example word.",{className:"soft"}));
@@ -72,9 +98,10 @@ const views=[
 }],
 ["Blend",v=>{
   v.className="center";
-  const e=entry(),list=each&&e.each?e.each:e.chunks;
-  v.append(el("h2","Sound it out"),el("p","Tap each part to hear it. Say it, then slide the parts together.",{className:"soft"}),count());
-  if(e.each){
+  if(deckLevel!==level)shuffle();
+  const [word,chunks,every]=deck[pos],list=each&&every?every:chunks;
+  v.append(el("h2","Sound it out"),el("p","Tap each part to hear it. Say it, then slide the parts together.",{className:"soft"}),el("p",`Word ${pos+1} of ${deck.length} in this round`,{className:"soft"}));
+  if(every){
     const mode=(label,val)=>{const b=btn(label,()=>{stop();each=val;render()});b.setAttribute("aria-pressed",each===val);return b};
     v.append(bar(mode("Chunks",false),mode("Every sound",true)));
   }
@@ -85,8 +112,8 @@ const views=[
   const all=async()=>{stop();const mine=run;m.textContent="";
     for(let i=0;i<list.length;i++){if(!list[i][1])continue;light(tiles[i]);await sound(list[i][1]);
       await new Promise(r=>setTimeout(r,350));if(mine!==run)return}
-    light(null);say(full());m.textContent=full()};
-  v.append(w,m,bar(btn("Play each part",all,"primary"),btn("Hear the word",()=>{run++;say(full());m.textContent=full()}),btn("Next word",next)));
+    light(null);say(word);m.textContent=word};
+  v.append(w,m,bar(btn("Play each part",all,"primary"),btn("Hear the word",()=>{run++;say(word);m.textContent=word}),btn("Next word",nextBlend)));
 }],
 ["Build",v=>{
   v.className="center";
@@ -104,6 +131,28 @@ const views=[
     else{m.className="msg bad";m.textContent="Not that one yet. Listen and try again."}});tiles.append(b)});
   v.append(bar(btn("Hear the word",hear,"primary")),slots,tiles,m,bar(btn("Start over",()=>{stop();render()}),btn("Next word",next)));
 }],
+["Sight Words",v=>{
+  v.className="center";
+  v.append(el("h2","Sight words"),el("p","These are words to know on sight. Tap one to hear it, then say it. Or play Find the word.",{className:"soft"}));
+  const g=el("div",null,{className:"grid"}),m=el("p","",{className:"msg"});
+  // Until the reader picks a list, show the one that matches the level.
+  const shown=list??Math.min(level+1,4),words=DOLCH[shown][1].split(", ");
+  const speak=x=>say(HINTS[x]?`${x}. ${HINTS[x]} ${x}.`:x);
+  const choose=el("select",null,{id:"list",onchange:e=>{stop();list=+e.target.value;render()}});
+  DOLCH.forEach(([name,all],i)=>choose.append(el("option",`${name} (${all.split(", ").length} words)`,{value:i})));
+  choose.value=shown;
+  v.append(bar(el("label","Dolch list",{htmlFor:"list"}),choose));
+  let target=null;
+  const pick=()=>{const rest=words.filter(x=>x!==target);target=rest[Math.random()*rest.length|0];
+    m.className="msg";m.textContent="Listen, then tap the word you hear.";speak(target)};
+  const again=btn("Hear it again",()=>speak(target));again.hidden=true;
+  words.forEach(word=>{const b=btn(word,()=>{
+    g.querySelectorAll("button").forEach(x=>x.classList.remove("on"));
+    if(!target){b.classList.add("on");speak(word);return}
+    if(word===target){b.classList.add("on");m.className="msg";m.textContent=`Yes, that is "${word}"!`;speak(word);target=null;again.hidden=true}
+    else{m.className="msg bad";m.textContent="Not that one. Try again."}},"sight");g.append(b)});
+  v.append(bar(btn("Find the word",()=>{g.querySelectorAll("button").forEach(x=>x.classList.remove("on"));again.hidden=false;pick()},"primary"),again),m,g);
+}],
 ["Story",v=>{
   const [title,lines]=L[level].t;v.className="story";
   v.append(el("h2",title),el("p","Try reading it yourself. Tap a word if you need help.",{className:"soft"}));
@@ -115,11 +164,12 @@ const views=[
 function render(){
   const v=$("view");v.replaceChildren();v.className="";
   $("about").textContent=`${L[level].d} (${L[level].c})`;
-  [...$("tabs").children].forEach((b,i)=>b.setAttribute("aria-selected",i===tab));
+  if(views[tab][2]!==undefined&&views[tab][2]!==level)tab=0;
+  [...$("tabs").children].forEach((b,i)=>{b.setAttribute("aria-selected",i===tab);b.hidden=views[i][2]!==undefined&&views[i][2]!==level});
   views[tab][1](v);
 }
 L.forEach((x,i)=>$("level").append(el("option",x.n,{value:i})));
 $("level").value=level;
-$("level").onchange=e=>{level=+e.target.value;idx=0;stop();try{localStorage.setItem("level",level)}catch(x){}render()};
+$("level").onchange=e=>{level=+e.target.value;idx=0;list=null;stop();try{localStorage.setItem("level",level)}catch(x){}render()};
 views.forEach(([name],i)=>{const b=btn(name,()=>{tab=i;stop();render()});b.setAttribute("role","tab");$("tabs").append(b)});
 render();
