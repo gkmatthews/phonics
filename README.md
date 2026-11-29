@@ -1,4 +1,4 @@
-Sound It Out
+#Sound It Out
 Phonics practice with a reading-level selector (K to grade 5). Plain HTML, CSS and JavaScript; no build step.
 Files
 `index.html` - page
