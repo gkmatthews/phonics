@@ -1,29 +1,285 @@
-:root{--bg:#f4f7fb;--card:#fff;--ink:#17233b;--soft:#52607a;--line:#cdd6e6;--main:#2456c9;--hi:#ffd54a;--ok:#12703f;--bad:#a3301f}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Atkinson Hyperlegible",Verdana,sans-serif}
-main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
-h1{margin:0;font-size:2rem}h2{margin:0 0 4px;font-size:1.3rem}
-p{margin:6px 0}.soft{color:var(--soft);font-size:.95rem}
-button,select{font:inherit;color:inherit;cursor:pointer;border:2px solid var(--line);border-radius:12px;background:var(--card);padding:10px 16px;min-height:48px}
-button:focus-visible,select:focus-visible{outline:4px solid var(--hi);outline-offset:2px}
-.primary{background:var(--main);border-color:var(--main);color:#fff;font-weight:700}
-button:disabled{opacity:.35;cursor:default}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
-nav button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:#fff}
-section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:14px}
-.big{font-size:2rem;font-weight:700;line-height:1.2}
-.word{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:18px 0;min-height:76px}
-.word button,.slot{font-size:2.2rem;font-weight:700;min-width:64px}
-.slot{border-bottom:5px solid var(--ink);text-align:center;padding:6px 10px;min-height:68px}
-.on{background:var(--hi)!important}
-.center{text-align:center}.center .bar{justify-content:center}
-.msg{min-height:1.6em;font-weight:700;color:var(--ok)}.msg.bad{color:var(--bad)}
-.story p{font-size:1.5rem;line-height:2.1}
-.story button{border:0;border-radius:6px;background:none;padding:2px 3px;min-height:0}
-footer{margin-top:22px;font-size:.85rem;color:var(--soft)}
-[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
-.word button.silent{opacity:.5}
-[hidden]{display:none!important}
-.sight{font-size:1.5rem;font-weight:700;padding:8px 4px;overflow-wrap:anywhere}
-.grid:has(.sight){grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+/* =========================================================
+   Sound It Out: styles
+
+   Contents
+   1. Colors
+   2. Page layout and text
+   3. Buttons and form controls
+   4. Level picker and tabs
+   5. Tile grids (Sounds and Sight Words tabs)
+   6. Word boxes (Blend and Build tabs)
+   7. Feedback messages
+   8. Story tab
+   9. Footer
+   ========================================================= */
+
+
+/* ---------- 1. Colors ----------
+   Change a value here to update it across the whole site. */
+
+:root {
+  --background: #f4f7fb;
+  --card: #ffffff;
+  --text: #17233b;
+  --text-soft: #52607a;
+  --border: #cdd6e6;
+  --accent: #2456c9;
+  --highlight: #ffd54a;
+  --success: #12703f;
+  --error: #a3301f;
+}
+
+
+/* ---------- 2. Page layout and text ---------- */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font-family: "Atkinson Hyperlegible", Verdana, sans-serif;
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 20px 16px 48px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 2rem;
+}
+
+h2 {
+  margin: 0 0 4px;
+  font-size: 1.3rem;
+}
+
+p {
+  margin: 6px 0;
+}
+
+/* The white card that holds the current activity */
+section {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 20px;
+}
+
+/* Less important text, such as instructions */
+.soft {
+  color: var(--text-soft);
+  font-size: 0.95rem;
+}
+
+.center {
+  text-align: center;
+}
+
+/* Keeps hidden items hidden, even if another rule sets "display" */
+[hidden] {
+  display: none !important;
+}
+
+
+/* ---------- 3. Buttons and form controls ---------- */
+
+button,
+select {
+  min-height: 48px;
+  padding: 10px 16px;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Outline shown when moving around with a keyboard */
+button:focus-visible,
+select:focus-visible {
+  outline: 4px solid var(--highlight);
+  outline-offset: 2px;
+}
+
+button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* Main action button, such as "Play each part" */
+.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+/* A horizontal row of controls */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.center .bar {
+  justify-content: center;
+}
+
+
+/* ---------- 4. Level picker and tabs ---------- */
+
+/* The selected tab, or the selected "Chunks / Every sound" choice */
+nav button[aria-selected="true"],
+button[aria-pressed="true"] {
+  background: var(--text);
+  border-color: var(--text);
+  color: #ffffff;
+}
+
+
+/* ---------- 5. Tile grids ----------
+   Words in tiles never break onto a second line.
+   Columns are wide enough for the longest word, and the
+   grid shows fewer columns on narrow screens. */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.grid button {
+  padding: 10px 2px;
+  white-space: nowrap;
+}
+
+/* The letters on a sound tile */
+.big {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* A sight word tile */
+.sight {
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+/* Entries with two words, such as "Santa Claus", take two columns */
+.grid button.wide {
+  grid-column: span 2;
+}
+
+
+/* ---------- 6. Word boxes ----------
+   A word's boxes always stay on one row. Long words get
+   smaller text so that they fit.
+
+   script.js sets two values on each row:
+     --width    how wide the letters are, in "em"
+     --boxes    how many boxes the word is split into */
+
+/* Lets the text size below depend on the width of this area */
+.word-area {
+  container-type: inline-size;
+}
+
+.word {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  min-height: 76px;
+  margin: 18px 0;
+}
+
+.word button,
+.slot {
+  min-width: 1.6em;
+  padding: 6px 4px;
+  font-size: clamp(
+    0.75rem,
+    calc((100cqi - var(--boxes) * 18px) / var(--width)),
+    2.2rem
+  );
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Empty space that fills in on the Build tab */
+.slot {
+  min-height: 68px;
+  border-bottom: 5px solid var(--text);
+  text-align: center;
+}
+
+/* A silent letter, such as the "e" in "cake" */
+.word button.silent {
+  opacity: 0.5;
+}
+
+/* The tile or word that is currently highlighted.
+   "!important" lets the highlight win over other button colors. */
+.on {
+  background: var(--highlight) !important;
+}
+
+
+/* ---------- 7. Feedback messages ---------- */
+
+.msg {
+  min-height: 1.6em;
+  color: var(--success);
+  font-weight: 700;
+}
+
+.msg.bad {
+  color: var(--error);
+}
+
+
+/* ---------- 8. Story tab ---------- */
+
+.story p {
+  font-size: 1.5rem;
+  line-height: 2.1;
+}
+
+/* Each word in a story is a button that looks like plain text */
+.story button {
+  min-height: 0;
+  padding: 2px 3px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+}
+
+
+/* ---------- 9. Footer ---------- */
+
+footer {
+  margin-top: 22px;
+  color: var(--text-soft);
+  font-size: 0.85rem;
+}
+
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 420px) {
+  section {
+    padding: 20px 12px;
+  }
+}
