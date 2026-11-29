@@ -26,13 +26,69 @@ const bar=(...k)=>{const d=el("div",null,{className:"bar"});d.append(...k);retur
 let level=0,tab=0,each=false,run=0,clip=null,list=null;
 try{const s=+localStorage.getItem("level");if(L[s])level=s}catch(e){}
 const synth=window.speechSynthesis;
+/* Lesson voice: plays a recording profile's sounds in place of the site's sounds.
+   The recordings are made on the Record tab and saved in this browser. */
+const SITE_VOICE="";
+let voice=SITE_VOICE;
+let ownSounds=new Map(); // sound name -> address of the recording in the chosen profile
+try{voice=localStorage.getItem("lessonVoice")||SITE_VOICE}catch(e){}
+
+// Reads everything the recording page has saved.
+function readRecordings(){
+  return new Promise(resolve=>{
+    const saved=new Map();
+    try{
+      const request=indexedDB.open("sound-it-out-recordings",1);
+      request.onupgradeneeded=()=>request.result.createObjectStore("mp3");
+      request.onerror=()=>resolve(saved);
+      request.onsuccess=()=>{
+        const db=request.result,cursor=db.transaction("mp3").objectStore("mp3").openCursor();
+        const finish=()=>{db.close();resolve(saved)};
+        cursor.onerror=finish;
+        cursor.onsuccess=()=>{const row=cursor.result;if(!row)return finish();saved.set(row.key,row.value);row.continue()};
+      };
+    }catch(e){resolve(saved)}
+  });
+}
+// Fills the "Sound voice" list and loads the chosen profile's recordings.
+let latestLoad=0;
+async function loadVoice(){
+  const mine=++latestLoad,saved=await readRecordings();
+  if(mine!==latestLoad)return;
+  const names=["My voice",...(saved.get("__profiles")||[])];
+  if(voice&&!names.includes(voice))voice=SITE_VOICE; // the profile was deleted
+  const profiles=new Map(names.map(name=>[name,new Map()]));
+  for(const [key,blob] of saved){
+    if(key==="__profiles")continue;
+    const slash=key.indexOf("/");
+    const own=profiles.get(slash<0?"My voice":key.slice(0,slash));
+    if(own)own.set(key.slice(slash+1),blob);
+  }
+  ownSounds.forEach(url=>URL.revokeObjectURL(url));
+  ownSounds=new Map([...(profiles.get(voice)||[])].map(([id,blob])=>[id,URL.createObjectURL(blob)]));
+  const choose=$("voice-choice");
+  choose.replaceChildren(el("option","Site sounds",{value:SITE_VOICE}),
+    ...names.map(name=>{const n=profiles.get(name).size;return el("option",`${name} (${n} recorded)`,{value:name})}));
+  choose.value=voice;
+}
+$("voice-choice").onchange=e=>{
+  stop();voice=e.target.value;
+  try{localStorage.setItem("lessonVoice",voice)}catch(x){}
+  loadVoice();
+};
+// The recording page announces every change, from the Record tab or another browser tab.
+if(window.BroadcastChannel)new BroadcastChannel("sound-it-out").onmessage=loadVoice;
+window.addEventListener("focus",loadVoice);
+loadVoice();
+
 function stop(){run++;if(clip){clip.pause();clip=null}if(synth)synth.cancel()}
 // Plays one recorded sound; resolves when it finishes.
 function sound(id){
   if(clip)clip.pause();if(synth)synth.cancel();
   $("voice").textContent="";
   return new Promise(done=>{
-    const a=clip=new Audio(`audio/${id}.mp3?v=5`);a.onended=done;a.onpause=done;
+    // Use the chosen profile's recording if it has one, otherwise the site's sound
+    const a=clip=ownSounds.has(id)?new Audio(ownSounds.get(id)):new Audio(`audio/${id}.mp3?v=5`);a.onended=done;a.onpause=done;
     const fail=e=>{if(e&&e.name==="AbortError")return;$("voice").textContent=`The sound "${id}" did not play.`;done()};
     a.onerror=()=>fail();a.play().catch(fail);
   });
@@ -232,7 +288,7 @@ const views=[
 }],
 // Shows the recording page (record.html) inside this tab.
 ["Record",v=>{
-  v.append(el("iframe",null,{id:"recorder",title:"Recording page",src:"record.html?v=7#tab",allow:"microphone"}));
+  v.append(el("iframe",null,{id:"recorder",title:"Recording page",src:"record.html?v=8#tab",allow:"microphone"}));
 }]
 ];
 // The recording page reports its height, so the frame can grow to fit it.
