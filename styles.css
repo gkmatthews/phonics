@@ -11,7 +11,6 @@
    7. Feedback messages
    8. Story tab
    9. Footer
-   10. Small Screens
    ========================================================= */
 
 
@@ -253,6 +252,15 @@ button[aria-pressed="true"] {
 
 /* ---------- 8. Story tab ---------- */
 
+/* The drawing above each story */
+.picture svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 14px;
+  border-radius: 14px;
+}
+
 .story p {
   font-size: 1.5rem;
   line-height: 2.1;
@@ -277,7 +285,7 @@ footer {
 }
 
 
-/* ---------- 10. Small screens ---------- */
+/* ---------- Small screens ---------- */
 
 @media (max-width: 420px) {
   section {
