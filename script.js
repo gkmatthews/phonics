@@ -23,7 +23,7 @@ const $=id=>document.getElementById(id);
 const el=(tag,text,props={})=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;Object.assign(e,props);return e};
 const btn=(text,fn,cls)=>el("button",text,{type:"button",onclick:fn,className:cls||""});
 const bar=(...k)=>{const d=el("div",null,{className:"bar"});d.append(...k);return d};
-let level=0,tab=0,idx=0,each=false,run=0,clip=null,list=null;
+let level=0,tab=0,each=false,run=0,clip=null,list=null;
 try{const s=+localStorage.getItem("level");if(L[s])level=s}catch(e){}
 const synth=window.speechSynthesis;
 function stop(){run++;if(clip){clip.pause();clip=null}if(synth)synth.cancel()}
@@ -32,7 +32,7 @@ function sound(id){
   if(clip)clip.pause();if(synth)synth.cancel();
   $("voice").textContent="";
   return new Promise(done=>{
-    const a=clip=new Audio(`audio/${id}.mp3`);a.onended=done;a.onpause=done;
+    const a=clip=new Audio(`audio/${id}.mp3?v=5`);a.onended=done;a.onpause=done;
     const fail=e=>{if(e&&e.name==="AbortError")return;$("voice").textContent=`The sound "${id}" did not play.`;done()};
     a.onerror=()=>fail();a.play().catch(fail);
   });
@@ -48,11 +48,6 @@ function say(text,rate=.8,done){
   u.onerror=e=>{if(done)done();if(!["canceled","interrupted"].includes(e.error))$("voice").textContent="The voice did not play. Check the volume or try another browser."};
   synth.speak(u);
 }
-const parts=()=>L[level].w[idx][0].split("-");
-const full=()=>parts().join("");
-const entry=()=>SOUND_DATA.words[full()];
-const next=()=>{stop();idx=(idx+1)%L[level].w.length;render()};
-const count=()=>el("p",`Word ${idx+1} of ${L[level].w.length}`,{className:"soft"});
 
 // Dolch sight word lists. HINTS adds a spoken sentence for words that sound like other words.
 const DOLCH=[
@@ -132,6 +127,16 @@ function newStory(){
   let next;do{next=makeStory(level)}while(next.lines.join()===old);
   story={...next,level,picture:drawPicture(next.picked)};
 }
+// Build has its own random order of the same words.
+let buildDeck=[],buildLevel=-1,buildPos=0;
+function shuffleBuild(){
+  const last=buildDeck[buildPos]&&buildDeck[buildPos][0];
+  buildDeck=allWords();
+  for(let i=buildDeck.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[buildDeck[i],buildDeck[j]]=[buildDeck[j],buildDeck[i]]}
+  if(buildDeck[0][0]===last)buildDeck.push(buildDeck.shift());
+  buildLevel=level;buildPos=0;
+}
+const nextBuild=()=>{stop();if(buildPos+1<buildDeck.length)buildPos++;else shuffleBuild();render()};
 const views=[
 ["Sounds",v=>{
   v.append(el("h2","Tap a sound"),el("p","Tap a tile to hear its sound, then say it. You can also hear an example word.",{className:"soft"}));
@@ -165,19 +170,28 @@ const views=[
 }],
 ["Build",v=>{
   v.className="center";
-  v.append(el("h2","Build the word"),el("p","Listen, then tap the tiles in order.",{className:"soft"}),count());
-  const p=parts(),hear=()=>say(`${full()}. ${L[level].w[idx][1]} ${full()}.`);
+  if(buildLevel!==level)shuffleBuild();
+  // Each tile is [letters, sound]. Short words split into sounds; longer words into parts.
+  const [word,chunks,every]=buildDeck[buildPos],pieces=every||chunks,p=pieces.map(x=>x[0]);
+  v.append(el("h2","Build the word"),el("p","Listen, then tap the tiles in order.",{className:"soft"}),
+    el("p",`Word ${buildPos+1} of ${buildDeck.length} in this round`,{className:"soft"}));
+  // Some words come with a sentence that helps the reader know which word is meant.
+  const lesson=L[level].w.find(x=>x[0].replace(/-/g,"")===word);
+  const sentence=lesson?lesson[1]:HINTS[word];
+  const hear=()=>say(sentence?`${word}. ${sentence} ${word}.`:`${word}. ${word}.`);
   const slots=el("div",null,{className:"word"}),tiles=el("div",null,{className:"word"}),m=el("p","",{className:"msg"});
-  const e=entry(),known=[...e.chunks,...(e.each||[])];
   const order=p.map((x,i)=>i);
-  do{for(let i=order.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[order[i],order[j]]=[order[j],order[i]]}}while(order.map(i=>p[i]).join("")===full());
+  do{for(let i=order.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[order[i],order[j]]=[order[j],order[i]]}}while(order.map(i=>p[i]).join("")===word);
   let n=0;p.forEach(()=>slots.append(el("span","",{className:"slot"})));
   order.forEach(i=>{const b=btn(p[i],()=>{
-    run++;const hit=known.find(k=>k[0]===p[i]),id=hit?hit[1]:SOUND_DATA.tiles[p[i]]||p[i];
-    if(p[i]===p[n]){if(id&&n<p.length-1)sound(id);slots.children[n].textContent=p[i];b.disabled=true;n++;m.className="msg";
-      m.textContent=n===p.length?`You built "${full()}"!`:"";if(n===p.length)say(full())}
+    run++;
+    if(p[i]===p[n]){
+      // Play the sound for this position (a silent letter has none)
+      const id=pieces[n][1];if(id&&n<p.length-1)sound(id);
+      slots.children[n].textContent=p[i];b.disabled=true;n++;m.className="msg";
+      m.textContent=n===p.length?`You built "${word}"!`:"";if(n===p.length)say(word)}
     else{m.className="msg bad";m.textContent="Not that one yet. Listen and try again."}});tiles.append(b)});
-  v.append(bar(btn("Hear the word",hear,"primary")),fitRow(slots,p),fitRow(tiles,p),m,bar(btn("Start over",()=>{stop();render()}),btn("Next word",next)));
+  v.append(bar(btn("Hear the word",hear,"primary")),fitRow(slots,p),fitRow(tiles,p),m,bar(btn("Start over",()=>{stop();render()}),btn("Next word",nextBuild)));
 }],
 ["Sight Words",v=>{
   v.className="center";
@@ -226,6 +240,6 @@ function render(){
 }
 L.forEach((x,i)=>$("level").append(el("option",x.n,{value:i})));
 $("level").value=level;
-$("level").onchange=e=>{level=+e.target.value;idx=0;list=null;stop();try{localStorage.setItem("level",level)}catch(x){}render()};
+$("level").onchange=e=>{level=+e.target.value;list=null;stop();try{localStorage.setItem("level",level)}catch(x){}render()};
 views.forEach(([name],i)=>{const b=btn(name,()=>{tab=i;stop();render()});b.setAttribute("role","tab");$("tabs").append(b)});
 render();
