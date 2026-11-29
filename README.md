@@ -21,3 +21,5 @@ Recordings stay in that browser until deleted. Sounds you skip keep their curren
 Files: `record.html`, `record.js`, `record-list.js`, `lame.min.js` (lamejs, LGPL; see `lame-LICENSE.txt`).
 The recording page also has voice profiles, a trimmer, and "Restore a backup". Profiles and recordings stay in one
 browser on one device; download a zip to back them up or move them to another device.
+To hear recordings in the lessons, pick the profile under "Sound voice" on the main page. Sounds that profile has
+not recorded use the site's files. This works only on the device that holds the recordings.
