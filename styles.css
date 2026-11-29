@@ -320,3 +320,74 @@ footer {
   }
 }
 
+
+/* ---------- Recording page (record.html) ---------- */
+
+.record-letters {
+  font-size: 2.6rem;
+  font-weight: 700;
+}
+
+#item {
+  max-width: 100%;
+}
+
+input[type="text"],
+input[type="file"] {
+  max-width: 100%;
+  min-height: 48px;
+  padding: 10px;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  font: inherit;
+}
+
+summary {
+  min-height: 40px;
+  cursor: pointer;
+}
+
+/* The trimmer: sound wave and two sliders */
+#wave {
+  width: 100%;
+  height: 120px;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+}
+
+.slider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.slider input {
+  flex: 1;
+  height: 48px; /* easy to drag on a touch screen */
+}
+
+/* The Record tab on the main page */
+#recorder {
+  display: block;
+  width: 100%;
+  height: 1100px; /* replaced by the real height once the page loads */
+  border: 0;
+}
+
+/* record.html when it is shown inside that tab */
+.in-tab {
+  background: var(--card);
+}
+
+.in-tab main {
+  padding: 0;
+}
+
+.in-tab section {
+  padding: 16px 8px;
+}
+
+.in-tab h1 {
+  font-size: 1.3rem;
+}
+
