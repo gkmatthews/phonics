@@ -18,6 +18,8 @@ const recordings = new Map(); // the current profile: file name -> MP3 data (Blo
 const undo = new Map();       // key -> recording as it was before the last trim
 const MAIN = "My voice";      // the profile every browser starts with
 let profile = MAIN;
+// Tells the lesson page when recordings or profiles change
+const news = window.BroadcastChannel ? new BroadcastChannel("sound-it-out") : null;
 let shown = [];               // sounds in the chosen set
 let position = 0;
 let recorder = null;
@@ -79,6 +81,7 @@ function write(key, value) {
     const change = database.transaction("mp3", "readwrite");
     if (value === null) change.objectStore("mp3").delete(key);
     else change.objectStore("mp3").put(value, key);
+    change.oncomplete = () => { if (news) news.postMessage("changed"); };
     change.onerror = change.onabort = warn;
   } catch (error) {
     warn();
