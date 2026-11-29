@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sound It Out: Recording Page</title>
+<link rel="stylesheet" href="styles.css?v=7">
+</head>
+<body>
+<main>
+<h1>Record the sounds</h1>
+<p class="soft">Record in a quiet room, a few inches from the microphone. Wait a moment, say only the sound, then tap Stop. Recordings are saved in this browser until you delete them.</p>
+<div class="bar"><label for="profile">Voice profile</label><select id="profile"></select></div>
+<details>
+  <summary>Manage profiles</summary>
+  <p class="soft">Profiles keep different voices separate. They are saved only in this browser on this device.</p>
+  <div class="bar">
+    <input type="text" id="new-name" maxlength="30" placeholder="New profile name" aria-label="New profile name">
+    <button type="button" id="add-profile">Add profile</button>
+    <button type="button" id="delete-profile">Delete profile</button>
+  </div>
+</details>
+<div class="bar"><label for="group">Set</label><select id="group"></select></div>
+<div class="bar"><label for="item">Sound</label><select id="item"></select></div>
+<p id="progress" class="soft"></p>
+<section class="center">
+  <div id="letters" class="record-letters"></div>
+  <p id="prompt"></p>
+  <p id="file" class="soft"></p>
+  <div class="bar"><button type="button" id="record" class="primary">Record</button></div>
+  <div class="bar">
+    <button type="button" id="play">Play my recording</button>
+    <button type="button" id="old">Play the site's sound</button>
+    <button type="button" id="remove">Delete mine</button>
+  </div>
+  <div class="bar">
+    <button type="button" id="back">Back</button>
+    <button type="button" id="next">Next</button>
+  </div>
+  <div id="trimmer" hidden>
+    <h2>Trim the silence</h2>
+    <p class="soft">Move the sliders until only the sound is left. Shaded areas are removed.</p>
+    <canvas id="wave" width="600" height="120" role="img" aria-label="Sound wave of your recording"></canvas>
+    <label class="slider">Start <input type="range" id="trim-start" min="0" max="1000" value="0"></label>
+    <label class="slider">End <input type="range" id="trim-end" min="0" max="1000" value="1000"></label>
+    <div class="bar">
+      <button type="button" id="trim-play">Play selection</button>
+      <button type="button" id="trim-save" class="primary">Save trim</button>
+      <button type="button" id="trim-undo">Undo trim</button>
+    </div>
+  </div>
+  <p id="message" class="msg" aria-live="polite"></p>
+</section>
+<div class="bar"><button type="button" id="download" class="primary">Download my recordings (.zip)</button></div>
+<p><label for="restore"><b>Restore a backup</b> (your downloaded .zip, or MP3 files) into this profile. Files with the same name are replaced.</label></p>
+<input type="file" id="restore" accept=".zip,.mp3" multiple>
+<p class="soft">To use them: unzip the download, then upload the MP3 files into the <b>audio</b> folder of your GitHub repository, replacing the old files.</p>
+<footer><p>MP3 files are made with lamejs (LGPL), included as lame.min.js. See lame-LICENSE.txt.</p></footer>
+</main>
+<script src="lame.min.js"></script>
+<script src="record-list.js?v=7"></script>
+<script src="record.js?v=7"></script>
+</body>
+</html>
