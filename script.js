@@ -229,8 +229,17 @@ const views=[
   v.append(bar(el("label","Reading speed",{htmlFor:"speed"}),choose));
   v.append(bar(btn("Read it to me",()=>readStory([...v.querySelectorAll(".story-word")]),"primary"),
     btn("New story",()=>{stop();newStory();render();$("view").scrollIntoView()},"new-story")));
+}],
+// Shows the recording page (record.html) inside this tab.
+["Record",v=>{
+  v.append(el("iframe",null,{id:"recorder",title:"Recording page",src:"record.html?v=7#tab",allow:"microphone"}));
 }]
 ];
+// The recording page reports its height, so the frame can grow to fit it.
+window.addEventListener("message",event=>{
+  const frame=$("recorder");
+  if(frame&&event.source===frame.contentWindow&&event.data&&event.data.recorderHeight)frame.style.height=event.data.recorderHeight+"px";
+});
 function render(){
   const v=$("view");v.replaceChildren();v.className="";
   $("about").textContent=`${L[level].d} (${L[level].c})`;
