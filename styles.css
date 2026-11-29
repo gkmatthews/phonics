@@ -347,6 +347,11 @@ summary {
   cursor: pointer;
 }
 
+/* Long profile names must not push the page sideways */
+#voice-choice {
+  max-width: 100%;
+}
+
 /* The trimmer: sound wave and two sliders */
 #wave {
   width: 100%;
@@ -390,4 +395,3 @@ summary {
 .in-tab h1 {
   font-size: 1.3rem;
 }
-
