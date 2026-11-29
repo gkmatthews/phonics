@@ -37,13 +37,15 @@ function sound(id){
     a.onerror=()=>fail();a.play().catch(fail);
   });
 }
-function say(text){
+// "rate" is the speaking speed (1 is normal). "done" runs when the voice finishes.
+let utterance=null; // kept so the browser does not discard it before it finishes
+function say(text,rate=.8,done){
   if(clip)clip.pause();
   if(!synth){$("voice").textContent="This browser has no voice. A grown-up can read the words aloud.";return}
   synth.cancel();
-  const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=.8;
+  const u=utterance=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=rate;u.onend=()=>done&&done();
   const v=synth.getVoices().find(v=>v.lang.replace("_","-")==="en-US"&&v.localService);if(v)u.voice=v;
-  u.onerror=e=>{if(!["canceled","interrupted"].includes(e.error))$("voice").textContent="The voice did not play. Check the volume or try another browser."};
+  u.onerror=e=>{if(done)done();if(!["canceled","interrupted"].includes(e.error))$("voice").textContent="The voice did not play. Check the volume or try another browser."};
   synth.speak(u);
 }
 const parts=()=>L[level].w[idx][0].split("-");
@@ -84,6 +86,44 @@ function fitRow(row,pieces){
   row.style.setProperty("--width",pieces.reduce((sum,x)=>sum+Math.max(x.length*.8,1.6),0).toFixed(2));
   row.style.setProperty("--boxes",pieces.length);
   const area=el("div",null,{className:"word-area"});area.append(row);return area;
+}
+// Reading speeds: voice rate, and the pause after each word and sentence (milliseconds)
+const SPEEDS={
+  slower:{label:"Very slow",rate:.5,pause:600},
+  slow:{label:"Slow",rate:.65,pause:350},
+  normal:{label:"Faster",rate:.85,pause:100}
+};
+let speed="slow";
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const clean=text=>text.replace(/[^A-Za-z'’-]/g,"");
+// Highlights one story word and clears the others.
+function lightWord(button){
+  $("view").querySelectorAll(".on").forEach(x=>x.classList.remove("on"));
+  if(button)button.classList.add("on");
+}
+// Speaks one word and waits until it is finished.
+function speakAndWait(text,rate){
+  return new Promise(done=>{
+    // Backup timer, in case a browser never reports that the voice finished
+    const timer=setTimeout(done,2000+text.length*250);
+    say(text,rate,()=>{clearTimeout(timer);done()});
+  });
+}
+// Karaoke reading: says the story one word at a time, lighting up each word.
+// Anything that calls stop() (tapping a word, changing tabs) ends the reading.
+async function readStory(buttons){
+  stop();
+  const mine=run,{rate,pause}=SPEEDS[speed];
+  for(const button of buttons){
+    lightWord(button);
+    button.scrollIntoView({block:"nearest",behavior:"smooth"});
+    const text=button.textContent;
+    await speakAndWait(clean(text),rate);
+    if(mine!==run)return;
+    await wait(/[.!?]$/.test(text)?pause*2:pause);
+    if(mine!==run)return;
+  }
+  lightWord(null);
 }
 let story=null;
 // Makes a story that differs from the one on screen, and draws its picture once.
@@ -168,9 +208,13 @@ const views=[
   const picture=el("div",null,{className:"picture"});picture.innerHTML=story.picture;
   v.append(picture,el("h2",story.title));
   story.lines.forEach(line=>{const p=el("p");line.split(" ").forEach(word=>{const b=btn(word,()=>{
-    v.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));b.classList.add("on");say(word.replace(/[^A-Za-z'-]/g,""))});p.append(b," ")});v.append(p)});
-  v.append(bar(btn("Read it to me",()=>say(story.lines.join(" ")),"primary"),btn("Stop",stop),
-    btn("New story",()=>{stop();newStory();render();$("view").scrollIntoView()})));
+    stop();lightWord(b);say(clean(word))},"story-word");p.append(b," ")});v.append(p)});
+  const choose=el("select",null,{id:"speed",onchange:e=>{speed=e.target.value}});
+  Object.entries(SPEEDS).forEach(([key,s])=>choose.append(el("option",s.label,{value:key})));
+  choose.value=speed;
+  v.append(bar(el("label","Reading speed",{htmlFor:"speed"}),choose));
+  v.append(bar(btn("Read it to me",()=>readStory([...v.querySelectorAll(".story-word")]),"primary"),
+    btn("New story",()=>{stop();newStory();render();$("view").scrollIntoView()},"new-story")));
 }]
 ];
 function render(){
