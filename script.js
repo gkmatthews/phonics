@@ -2,28 +2,22 @@
 const L=[
 {n:"Level K (Kindergarten)",c:"RF.K.3",d:"Single consonant sounds, short vowels, and first sight words. Starts to compare long and short vowels.",
 s:[["m","map"],["s","sun"],["t","top"],["p","pig"],["n","net"],["b","bat"],["c","cat"],["d","dog"],["f","fan"],["g","gum"],["h","hat"],["j","jam"],["k","kid"],["l","leg"],["r","red"],["v","van"],["w","web"],["y","yes"],["z","zip"],["a","apple","short a"],["e","egg","short e"],["i","igloo","short i"],["o","octopus","short o"],["u","up","short u"]],
-w:[["c-a-t","The cat naps."],["s-u-n","The sun is hot."],["p-i-g","The pig can dig."],["b-e-d","I go to bed."],["d-o-g","My dog can run."],["m-a-p","Look at the map."]],
-t:["Pam and the Cat",["Pam has a cat.","The cat is Max.","Max sat on a mat.","Pam can pat Max.","Max had a nap."]]},
+w:[["c-a-t","The cat naps."],["s-u-n","The sun is hot."],["p-i-g","The pig can dig."],["b-e-d","I go to bed."],["d-o-g","My dog can run."],["m-a-p","Look at the map."]]},
 {n:"Level 1 (Grade 1)",c:"RF.1.3",d:"Letter pairs like sh and ch, silent e, vowel teams, word endings, and simple two-syllable words.",
 s:[["sh","ship"],["ch","chin"],["th","thin"],["wh","whip"],["ck","duck"],["ng","ring"],["a_e","cake","long a"],["i_e","bike","long i"],["o_e","home","long o"],["ee","tree"],["ai","rain"],["oa","boat"]],
-w:[["sh-i-p","The ship is big."],["d-u-ck","A duck can swim."],["r-ai-n","I like the rain."],["b-oa-t","I see a boat."],["c-a-k-e","She ate the cake."],["r-i-ng","He has a ring."]],
-t:["The Boat Ride",["Jane and Mike got in a boat.","The boat can float on the lake.","Then the rain came.","Jane and Mike got home.","Then they ate cake."]]},
+w:[["sh-i-p","The ship is big."],["d-u-ck","A duck can swim."],["r-ai-n","I like the rain."],["b-oa-t","I see a boat."],["c-a-k-e","She ate the cake."],["r-i-ng","He has a ring."]]},
 {n:"Level 2 (Grade 2)",c:"RF.2.3",d:"More vowel teams, long and short vowels, two-syllable words, and common prefixes and suffixes.",
 s:[["oi","coin"],["oy","toy"],["ou","cloud"],["ow","cow"],["aw","saw"],["ew","new"],["igh","night"],["ea","bread"],["un-","unlock","means not or the reverse"],["re-","redo","means again"],["-ful","helpful","means full of"],["-less","hopeless","means without"]],
-w:[["c-oi-n","I found a coin."],["c-l-ou-d","A cloud hid the sun."],["n-igh-t","The night was dark."],["un-lock","Unlock the door."],["help-ful","You are very helpful."],["rain-bow","We saw a rainbow."]],
-t:["The Night Light",["Joy could not sleep one night.","She saw a bright light outside.","It was the moon peeking out from a cloud.","Joy felt peaceful and rested her head.","Soon she was sleeping."]]},
+w:[["c-oi-n","I found a coin."],["c-l-ou-d","A cloud hid the sun."],["n-igh-t","The night was dark."],["un-lock","Unlock the door."],["help-ful","You are very helpful."],["rain-bow","We saw a rainbow."]]},
 {n:"Level 3 (Grade 3)",c:"RF.3.3",d:"Meanings of common prefixes and suffixes, Latin endings, and words with several syllables.",
 s:[["pre-","preview","means before"],["dis-","dislike","means not or opposite"],["mis-","misread","means wrongly"],["-able","washable","means can be"],["-ness","kindness","means the state of being"],["-ment","payment","means the act or result"],["-tion","action","sounds like shun"],["-sion","vision","sounds like zhun"]],
-w:[["pre-view","We saw a preview of the film."],["dis-a-gree","Friends can disagree."],["com-fort-a-ble","This chair is comfortable."],["in-for-ma-tion","The sign gives information."],["en-joy-ment","Reading brings enjoyment."],["fan-tas-tic","You did a fantastic job."]],
-t:["The Science Project",["Marcus made a prediction about his bean plants.","He placed one plant in a sunny location.","He put the other in a dark closet.","After some disappointment and much patience, the information was clear.","The plant in sunlight grew remarkably taller."]]},
+w:[["pre-view","We saw a preview of the film."],["dis-a-gree","Friends can disagree."],["com-fort-a-ble","This chair is comfortable."],["in-for-ma-tion","The sign gives information."],["en-joy-ment","Reading brings enjoyment."],["fan-tas-tic","You did a fantastic job."]]},
 {n:"Level 4 (Grade 4)",c:"RF.4.3",d:"Combines letter sounds, syllable patterns, and word parts to read longer unfamiliar words.",
 s:[["inter-","international","means between"],["trans-","transport","means across"],["sub-","submarine","means under"],["tele-","telescope","means far"],["-ology","biology","means the study of"],["-ous","famous","means full of"],["-ive","active","means tending to"],["-ture","nature","sounds like chur"]],
-w:[["trans-por-ta-tion","The city needs better transportation."],["tel-e-scope","She aimed the telescope at Mars."],["ad-ven-tur-ous","He is an adventurous cook."],["in-de-pend-ent","The puppy is very independent."],["un-der-ground","The tunnel runs underground."],["cu-ri-os-i-ty","Her curiosity led to a discovery."]],
-t:["Under the Surface",["Oceanographers investigate environments that most people never encounter.","Using submersible vehicles, they descend into extraordinary darkness.","Many creatures there produce their own illumination.","Each expedition contributes valuable observations.","Curiosity continues to motivate further exploration."]]},
+w:[["trans-por-ta-tion","The city needs better transportation."],["tel-e-scope","She aimed the telescope at Mars."],["ad-ven-tur-ous","He is an adventurous cook."],["in-de-pend-ent","The puppy is very independent."],["un-der-ground","The tunnel runs underground."],["cu-ri-os-i-ty","Her curiosity led to a discovery."]]},
 {n:"Level 5 (Grade 5)",c:"RF.5.3",d:"Same standard as Level 4, practiced with harder vocabulary and longer words.",
 s:[["bio","biography","means life"],["geo","geography","means earth"],["photo","photograph","means light"],["micro-","microscope","means small"],["auto-","automatic","means self"],["-graph","paragraph","means written or drawn"],["-meter","thermometer","means measure"],["-ibility","flexibility","means the quality of being able"]],
-w:[["pho-to-syn-the-sis","Plants make food by photosynthesis."],["re-spon-si-bil-i-ty","Feeding the fish is my responsibility."],["mi-cro-or-gan-ism","A microorganism is too small to see."],["au-to-bi-og-ra-phy","He wrote an autobiography."],["e-vap-o-ra-tion","Evaporation dried the puddle."],["char-ac-ter-is-tic","Stripes are a characteristic of zebras."]],
-t:["The Water Cycle",["Water circulates continuously throughout our atmosphere.","Solar energy accelerates evaporation from oceans and reservoirs.","As vapor rises and cools, condensation produces clouds.","Eventually, precipitation returns moisture to the landscape.","This remarkable process sustains agriculture and ecosystems."]]}
+w:[["pho-to-syn-the-sis","Plants make food by photosynthesis."],["re-spon-si-bil-i-ty","Feeding the fish is my responsibility."],["mi-cro-or-gan-ism","A microorganism is too small to see."],["au-to-bi-og-ra-phy","He wrote an autobiography."],["e-vap-o-ra-tion","Evaporation dried the puddle."],["char-ac-ter-is-tic","Stripes are a characteristic of zebras."]]}
 ];
 const $=id=>document.getElementById(id);
 const el=(tag,text,props={})=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;Object.assign(e,props);return e};
@@ -90,6 +84,13 @@ function fitRow(row,pieces){
   row.style.setProperty("--width",pieces.reduce((sum,x)=>sum+Math.max(x.length*.8,1.6),0).toFixed(2));
   row.style.setProperty("--boxes",pieces.length);
   const area=el("div",null,{className:"word-area"});area.append(row);return area;
+}
+let story=null;
+// Makes a story that differs from the one on screen, and draws its picture once.
+function newStory(){
+  const old=story&&story.lines.join();
+  let next;do{next=makeStory(level)}while(next.lines.join()===old);
+  story={...next,level,picture:drawPicture(next.picked)};
 }
 const views=[
 ["Sounds",v=>{
@@ -161,11 +162,15 @@ const views=[
   v.append(bar(btn("Find the word",()=>{g.querySelectorAll("button").forEach(x=>x.classList.remove("on"));again.hidden=false;pick()},"primary"),again),m,g);
 }],
 ["Story",v=>{
-  const [title,lines]=L[level].t;v.className="story";
-  v.append(el("h2",title),el("p","Try reading it yourself. Tap a word if you need help.",{className:"soft"}));
-  lines.forEach(line=>{const p=el("p");line.split(" ").forEach(word=>{const b=btn(word,()=>{
+  // A story stays on screen until "New story" is pressed or the level changes.
+  if(!story||story.level!==level)newStory();
+  v.className="story";
+  const picture=el("div",null,{className:"picture"});picture.innerHTML=story.picture;
+  v.append(picture,el("h2",story.title),el("p","Try reading it yourself. Tap a word if you need help.",{className:"soft"}));
+  story.lines.forEach(line=>{const p=el("p");line.split(" ").forEach(word=>{const b=btn(word,()=>{
     v.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));b.classList.add("on");say(word.replace(/[^A-Za-z'-]/g,""))});p.append(b," ")});v.append(p)});
-  v.append(bar(btn("Read it to me",()=>say(lines.join(" ")),"primary"),btn("Stop",stop)));
+  v.append(bar(btn("Read it to me",()=>say(story.lines.join(" ")),"primary"),btn("Stop",stop),
+    btn("New story",()=>{stop();newStory();render();$("view").scrollIntoView()})));
 }]
 ];
 function render(){
@@ -180,4 +185,3 @@ $("level").value=level;
 $("level").onchange=e=>{level=+e.target.value;idx=0;list=null;stop();try{localStorage.setItem("level",level)}catch(x){}render()};
 views.forEach(([name],i)=>{const b=btn(name,()=>{tab=i;stop();render()});b.setAttribute("role","tab");$("tabs").append(b)});
 render();
-
