@@ -11,6 +11,7 @@
    7. Feedback messages
    8. Story tab
    9. Footer
+   10. Small Screens
    ========================================================= */
 
 
@@ -276,7 +277,7 @@ footer {
 }
 
 
-/* ---------- Small screens ---------- */
+/* ---------- 10. Small screens ---------- */
 
 @media (max-width: 420px) {
   section {
