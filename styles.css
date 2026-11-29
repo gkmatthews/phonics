@@ -261,18 +261,45 @@ button[aria-pressed="true"] {
   border-radius: 14px;
 }
 
+/* Each sentence is a row of large word buttons */
 .story p {
-  font-size: 1.5rem;
-  line-height: 2.1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--border); /* separates sentences */
 }
 
-/* Each word in a story is a button that looks like plain text */
-.story button {
-  min-height: 0;
-  padding: 2px 3px;
-  border: 0;
-  border-radius: 6px;
-  background: none;
+/* Large, easy-to-tap word buttons */
+.story p button {
+  min-width: 64px;
+  min-height: 64px;
+  padding: 8px 14px;
+  font-size: clamp(1.45rem, 8vw, 2.3rem);
+  line-height: 1.2;
+  white-space: nowrap;
+  touch-action: manipulation; /* stops double-tap zoom */
+}
+
+
+/* The word being read gets a darker outline along with the highlight */
+.story p button.on {
+  border-color: var(--text);
+}
+
+/* The "New story" button: solid color and a raised edge,
+   so it stands out from the tappable words */
+.new-story {
+  background: var(--highlight);
+  border-color: #b8860b;
+  box-shadow: 0 4px 0 #b8860b;
+  font-weight: 700;
+}
+
+.new-story:active {
+  box-shadow: 0 1px 0 #b8860b;
+  transform: translateY(3px);
 }
 
 
@@ -292,3 +319,4 @@ footer {
     padding: 20px 12px;
   }
 }
+
