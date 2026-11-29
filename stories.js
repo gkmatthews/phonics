@@ -25,7 +25,7 @@ const STORY_SETS = [
     picks: {
       name: words("Sam Pam Tim Meg Ben Nan Jon Kim"),
       pet: words("Max Bud Pip Gus Mim Tab Rex Dot"),
-      animal: words("cat dog pig hen bug"),
+      animal: words("cat dog pig chicken bug"),
       item: words("hat cup bag"),
       place: words("hill log rug bed"),
       sky: ["sun"]
