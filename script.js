@@ -166,7 +166,7 @@ const views=[
   if(!story||story.level!==level)newStory();
   v.className="story";
   const picture=el("div",null,{className:"picture"});picture.innerHTML=story.picture;
-  v.append(picture,el("h2",story.title),el("p","Try reading it yourself. Tap a word if you need help.",{className:"soft"}));
+  v.append(picture,el("h2",story.title));
   story.lines.forEach(line=>{const p=el("p");line.split(" ").forEach(word=>{const b=btn(word,()=>{
     v.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));b.classList.add("on");say(word.replace(/[^A-Za-z'-]/g,""))});p.append(b," ")});v.append(p)});
   v.append(bar(btn("Read it to me",()=>say(story.lines.join(" ")),"primary"),btn("Stop",stop),
