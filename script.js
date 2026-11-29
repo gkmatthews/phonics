@@ -84,6 +84,13 @@ function shuffle(){
   deckLevel=level;pos=0;
 }
 const nextBlend=()=>{stop();lastWord=deck[pos][0];if(++pos===deck.length)shuffle();render()};
+// Puts word boxes in a wrapper and tells the CSS how long the word is, so it fits on one row.
+function fitRow(row,pieces){
+  // Estimated width of the letters in "em". Each box is at least 1.6em wide.
+  row.style.setProperty("--width",pieces.reduce((sum,x)=>sum+Math.max(x.length*.8,1.6),0).toFixed(2));
+  row.style.setProperty("--boxes",pieces.length);
+  const area=el("div",null,{className:"word-area"});area.append(row);return area;
+}
 const views=[
 ["Sounds",v=>{
   v.append(el("h2","Tap a sound"),el("p","Tap a tile to hear its sound, then say it. You can also hear an example word.",{className:"soft"}));
@@ -113,7 +120,7 @@ const views=[
     for(let i=0;i<list.length;i++){if(!list[i][1])continue;light(tiles[i]);await sound(list[i][1]);
       await new Promise(r=>setTimeout(r,350));if(mine!==run)return}
     light(null);say(word);m.textContent=word};
-  v.append(w,m,bar(btn("Play each part",all,"primary"),btn("Hear the word",()=>{run++;say(word);m.textContent=word}),btn("Next word",nextBlend)));
+  v.append(fitRow(w,list.map(x=>x[0])),m,bar(btn("Play each part",all,"primary"),btn("Hear the word",()=>{run++;say(word);m.textContent=word}),btn("Next word",nextBlend)));
 }],
 ["Build",v=>{
   v.className="center";
@@ -129,7 +136,7 @@ const views=[
     if(p[i]===p[n]){if(id&&n<p.length-1)sound(id);slots.children[n].textContent=p[i];b.disabled=true;n++;m.className="msg";
       m.textContent=n===p.length?`You built "${full()}"!`:"";if(n===p.length)say(full())}
     else{m.className="msg bad";m.textContent="Not that one yet. Listen and try again."}});tiles.append(b)});
-  v.append(bar(btn("Hear the word",hear,"primary")),slots,tiles,m,bar(btn("Start over",()=>{stop();render()}),btn("Next word",next)));
+  v.append(bar(btn("Hear the word",hear,"primary")),fitRow(slots,p),fitRow(tiles,p),m,bar(btn("Start over",()=>{stop();render()}),btn("Next word",next)));
 }],
 ["Sight Words",v=>{
   v.className="center";
@@ -150,7 +157,7 @@ const views=[
     g.querySelectorAll("button").forEach(x=>x.classList.remove("on"));
     if(!target){b.classList.add("on");speak(word);return}
     if(word===target){b.classList.add("on");m.className="msg";m.textContent=`Yes, that is "${word}"!`;speak(word);target=null;again.hidden=true}
-    else{m.className="msg bad";m.textContent="Not that one. Try again."}},"sight");g.append(b)});
+    else{m.className="msg bad";m.textContent="Not that one. Try again."}},word.includes(" ")?"sight wide":"sight");g.append(b)});
   v.append(bar(btn("Find the word",()=>{g.querySelectorAll("button").forEach(x=>x.classList.remove("on"));again.hidden=false;pick()},"primary"),again),m,g);
 }],
 ["Story",v=>{
@@ -173,3 +180,4 @@ $("level").value=level;
 $("level").onchange=e=>{level=+e.target.value;idx=0;list=null;stop();try{localStorage.setItem("level",level)}catch(x){}render()};
 views.forEach(([name],i)=>{const b=btn(name,()=>{tab=i;stop();render()});b.setAttribute("role","tab");$("tabs").append(b)});
 render();
+
